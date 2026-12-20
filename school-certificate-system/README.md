@@ -1,26 +1,36 @@
 # School Certificate Manager
 
-Bangla-first online result certificate app with:
-- Supabase email/password authentication
-- Admin and teacher roles
-- Shared certificate template settings (admin-editable)
-- Single certificate entry with live preview
-- CSV bulk import with preview/validation and batch insert
-- Cloud-backed certificate list and browser print-to-PDF
-- RLS policies for authenticated school users
+Bangla-first online school certificate manager.
 
-## Setup
-1. Create a Supabase project (or use a dedicated school project).
-2. Run `supabase/migrations/202612200001_certificate_system.sql` in the SQL editor.
-3. Create the first user in Supabase Auth, then promote them to admin:
-   `update public.profiles set role='admin' where id=(select id from auth.users where email='ADMIN_EMAIL');`
-4. Copy `config.example.js` to `config.js`; set the project URL and publishable/anon key. Do not expose service-role keys.
-5. Deploy the Edge Function in `supabase/functions/create-teacher/index.ts` as `create-teacher`, with JWT verification enabled.
-6. Deploy this folder as a static site (GitHub Pages, Netlify, or Vercel). Add `config.js` at deploy time; keep it out of public source if desired.
-7. In Supabase Auth, set the allowed site URL and redirect URLs to your deployed domain.
+## Features
+- Supabase email/password login for Admin and teachers
+- Admin-managed shared certificate template
+- Single certificate entry with live preview and print-to-PDF
+- CSV bulk upload with preview and validation
+- Cloud-backed certificate records
+- Row Level Security on all school module tables
 
-## Notes
-- The app code is in a separate subdirectory/branch; it does not replace the repository's existing default branch.
-- The certificate background is currently a clean HTML recreation of the form layout. Upload the supplied original scan as a background asset and map the overlay positions if pixel-perfect reproduction is required.
-- CSV headers: `name,father,mother,dob,roll,className,year,upazila,district,established,grade,achievement,serial`.
-- Teacher accounts should be created by an Admin using the Edge Function; public self-signup should remain disabled.
+## Current backend
+This app is connected to the existing Supabase project `bct-viral-studio`:
+- URL: `https://miqwbkryyfupetvzaikw.supabase.co`
+- Tables: `school_staff_profiles`, `school_certificate_templates`, `school_certificate_records`
+- Teacher Edge Function: `school-create-teacher`
+
+The module uses isolated `school_*` tables and does not modify the project's existing business data. The browser config uses only the Supabase publishable key; never put a service-role key in the frontend.
+
+## Deploy on Vercel
+1. Import this GitHub repository into Vercel.
+2. Select branch `school-certificate-system`.
+3. Set **Root Directory** to `school-certificate-system`.
+4. Framework preset: **Other**; Build Command: leave empty; Output Directory: `.`.
+5. Deploy. The app already includes `config.js` with the public Supabase URL and publishable key.
+6. In Supabase Dashboard → Authentication → URL Configuration, set the deployed domain as the Site URL. Add the deployed domain to Redirect URLs if required.
+
+## First admin
+The first admin account has already been promoted in `school_staff_profiles`. Do not run a separate legacy `profiles` migration.
+
+## CSV format
+Headers:
+`name,father,mother,dob,roll,className,year,upazila,district,established,grade,achievement,serial`
+
+Save CSV as UTF-8.
